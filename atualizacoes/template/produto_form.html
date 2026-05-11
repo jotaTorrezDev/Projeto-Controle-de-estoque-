@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Editar' if produto else 'Novo' }} Produto — EstoqueQR{% endblock %}
+{% block page_title %}{{ 'Editar produto' if produto else 'Novo produto' }}{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('estoque') }}" class="btn btn-secondary btn-sm">← Voltar</a>
+{% endblock %}
+{% block content %}
+<div class="form-card">
+  <form method="POST">
+    <div class="field-row">
+      <div class="field">
+        <label>Nome *</label>
+        <input type="text" name="nome" value="{{ produto.nome if produto else '' }}" required>
+      </div>
+      <div class="field">
+        <label>Código *</label>
+        <input type="text" name="codigo" value="{{ produto.codigo if produto else '' }}" required placeholder="ex: NB-001">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Quantidade</label>
+        <input type="number" name="quantidade" value="{{ produto.quantidade if produto else 0 }}" min="0">
+      </div>
+      <div class="field">
+        <label>Preço (R$)</label>
+        <input type="number" name="preco" value="{{ produto.preco if produto else 0 }}" min="0" step="0.01">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Categoria</label>
+        <input type="text" name="categoria" value="{{ produto.categoria if produto else '' }}" placeholder="ex: Informática">
+      </div>
+      <div class="field">
+        <label>Localização</label>
+        <input type="text" name="localizacao" value="{{ produto.localizacao if produto else '' }}" placeholder="ex: Prateleira A1">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button type="submit" class="btn btn-primary">{{ 'Salvar alterações' if produto else 'Adicionar produto' }}</button>
+      <a href="{{ url_for('estoque') }}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

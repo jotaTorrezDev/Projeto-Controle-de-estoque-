@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Perfil — EstoqueQR{% endblock %}
+{% block page_title %}Perfil{% endblock %}
+
+{% block content %}
+<div style="max-width:500px;margin:0 auto;">
+  <div class="section-title">Alterar senha</div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;">
+    <form method="POST" action="{{ url_for('perfil') }}">
+      <div style="margin-bottom:16px;">
+        <label class="label" style="display:block;margin-bottom:6px;">Senha atual</label>
+        <input type="password" name="senha_atual" class="input-text" required autocomplete="current-password">
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label class="label" style="display:block;margin-bottom:6px;">Nova senha</label>
+        <input type="password" name="nova_senha" class="input-text" required autocomplete="new-password" minlength="8">
+        <small style="color:var(--muted);font-size:12px;">Mínimo 8 caracteres</small>
+      </div>
+
+      <div style="margin-bottom:24px;">
+        <label class="label" style="display:block;margin-bottom:6px;">Confirmar nova senha</label>
+        <input type="password" name="confirmar_senha" class="input-text" required autocomplete="new-password">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;">Alterar senha</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

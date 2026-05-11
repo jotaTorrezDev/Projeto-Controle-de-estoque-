@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+{% block title %}Código de barras — EstoqueQR{% endblock %}
+{% block page_title %}Código de barras{% endblock %}
+
+{% block content %}
+<style>
+/* Estilos específicos para a página Código de barras */
+.qr-generator {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.qr-generator p {
+  color: var(--text);
+  margin-bottom: 16px;
+}
+
+.qr-generator strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.qr-list-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.qr-hash {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.qr-meta {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.qr-preview {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+}
+
+.qr-preview img {
+  max-width: 320px;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+/* Tema escuro específico */
+[data-theme="dark"] .qr-generator {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .qr-generator p,
+[data-theme="dark"] .qr-generator strong {
+  color: var(--text) !important;
+}
+
+/* Garantir visibilidade geral */
+.qr-generator p {
+  color: var(--text);
+}
+
+.qr-generator strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+[data-theme="dark"] .qr-list-item {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .qr-hash,
+[data-theme="dark"] .qr-meta {
+  color: var(--text);
+}
+
+[data-theme="dark"] .qr-meta {
+  color: var(--muted);
+}
+
+[data-theme="dark"] label {
+  color: var(--text) !important;
+}
+
+/* Garantir que todos os labels sejam visíveis */
+label {
+  color: var(--text);
+}
+
+/* Garantir que títulos sejam sempre visíveis */
+.section-title {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+}
+
+/* Modal de informações do QR */
+#modal-qr {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+#modal-qr > div {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  width: 400px;
+  max-width: 90vw;
+  max-height: 80vh;
+  overflow-y: auto;
+  color: var(--text);
+}
+
+[data-theme="dark"] #modal-qr {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+[data-theme="dark"] #modal-qr > div {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+</style>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;">
+
+  <!-- Gerador -->
+  <div>
+    <div class="section-title">Gerar novo Código de barras</div>
+    <div class="qr-generator">
+      <p style="font-size:13px;margin-bottom:16px;">
+        Selecione quantos produtos quiser — será gerado <strong>1 único código de barras</strong> para todos.
+      </p>
+      <form method="POST" action="{{ url_for('gerar_qr') }}">
+        <div style="margin-bottom:14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <label style="font-size:11px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.4px;">Produtos</label>
+            <div style="display:flex;gap:6px;">
+              <button type="button" onclick="selecionarTodos(true)" class="btn btn-secondary btn-sm">Todos</button>
+              <button type="button" onclick="selecionarTodos(false)" class="btn btn-secondary btn-sm">Nenhum</button>
+            </div>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:8px;max-height:300px;overflow-y:auto;">
+            {% for p in produtos %}
+            <label style="display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;border-bottom:{{ '1px solid var(--border)' if not loop.last else 'none' }};transition:background .1s;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''">
+              <input type="checkbox" name="produto_ids" value="{{ p.id }}" class="prod-check" {{ 'checked' if p.id in selecionados_ids else '' }}>
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:500;color:var(--text);">{{ p.nome }}</div>
+                <div style="font-size:11px;font-family:var(--mono);color:var(--muted);">{{ p.codigo }} — {{ p.quantidade }} un.</div>
+              </div>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <span style="font-size:12px;font-family:var(--mono);color:var(--text);" id="count-sel">0 selecionados</span>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Gerar código de barras</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Códigos de barras gerados -->
+  <div>
+    <div class="section-title">Códigos de barras gerados</div>
+    {% if qrcodes %}
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      {% for qr in qrcodes %}
+      <div class="qr-list-item">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+          <div>
+            <div class="qr-hash">{{ qr.hash }}</div>
+            <div class="qr-meta">por {{ qr.criado_por }}</div>
+            <div class="qr-meta">{{ qr.criado_em[:16] if qr.criado_em else '' }}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button onclick="verQR('{{ qr.hash }}')" class="btn btn-secondary btn-sm">Ver info</button>
+            <a href="{{ url_for('qr_imagem', hash_id=qr.hash) }}" class="btn btn-secondary btn-sm">Download</a>
+            <form method="POST" action="{{ url_for('deletar_qr', hash_id=qr.hash) }}" style="display:inline;" onsubmit="return confirm('Tem certeza que deseja deletar este código de barras?')">
+              <button type="submit" class="btn btn-danger btn-sm">Deletar</button>
+            </form>
+          </div>
+        </div>
+        <!-- Preview da imagem -->
+        <div class="qr-preview">
+          <img src="data:image/png;base64,{{ qr.imagem_b64 }}" alt="Código de barras {{ qr.hash }}">
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state" style="background:var(--surface);border:1px solid var(--border);border-radius:10px;">
+      Nenhum código de barras gerado ainda.
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Modal info Código de barras -->
+<div id="modal-qr">
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <h3 style="font-size:14px;font-weight:500;font-family:var(--mono);color:var(--text);" id="qr-hash-title"></h3>
+      <button onclick="fecharQR()" class="btn btn-secondary btn-sm">Fechar</button>
+    </div>
+    <div id="qr-content" style="color:var(--text);">Carregando...</div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.prod-check').forEach(cb => cb.addEventListener('change', atualizarContagem));
+function atualizarContagem() {
+  const n = document.querySelectorAll('.prod-check:checked').length;
+  document.getElementById('count-sel').textContent = n + ' selecionado' + (n !== 1 ? 's' : '');
+}
+function selecionarTodos(v) {
+  document.querySelectorAll('.prod-check').forEach(cb => cb.checked = v);
+  atualizarContagem();
+}
+function verQR(hash) {
+  document.getElementById('qr-hash-title').textContent = hash;
+  document.getElementById('qr-content').textContent = 'Carregando...';
+  document.getElementById('modal-qr').style.display = 'flex';
+  fetch('/qrcode/' + hash + '/info')
+    .then(r => r.json())
+    .then(d => {
+      let html = '<p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Criado em: ' + (d.criado_em||'').slice(0,16) + '</p>';
+      html += '<div class="section-title">Produtos (' + d.produtos.length + ')</div>';
+      html += '<div class="table-wrap"><table><thead><tr><th>Código</th><th>Nome</th><th>Qtd</th></tr></thead><tbody>';
+      d.produtos.forEach(p => {
+        html += '<tr><td style="font-family:var(--mono);font-size:12px;color:var(--text);">' + p.codigo + '</td><td style="color:var(--text);">' + p.nome + '</td><td style="font-family:var(--mono);color:var(--text);">' + p.quantidade + '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+      document.getElementById('qr-content').innerHTML = html;
+    });
+}
+function fecharQR() {
+  document.getElementById('modal-qr').style.display = 'none';
+}
+</script>
+{% endblock %}

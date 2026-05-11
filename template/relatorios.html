@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Relatórios — EstoqueQR{% endblock %}
+{% block page_title %}Relatórios{% endblock %}
+
+{% block content %}
+<form method="GET" action="{{ url_for('relatorios') }}" style="margin-bottom:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;align-items:end;">
+  <div>
+    <label class="label" style="margin-bottom:6px;display:block;">Data</label>
+    <input type="date" name="data" value="{{ data_selecionada }}" class="input-text" style="width:100%;" />
+  </div>
+  {% if current_user.cargo == 'admin' %}
+  <div>
+    <label class="label" style="margin-bottom:6px;display:block;">Colaborador</label>
+    <select name="user_id" class="input-text" style="width:100%;">
+      <option value="todos" {{ 'selected' if user_id == 'todos' else '' }}>Todos</option>
+      {% for u in usuarios %}
+      <option value="{{ u.id }}" {{ 'selected' if user_id == u.id|string else '' }}>{{ u.nome }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+  <div style="display:flex;align-items:center;gap:10px;">
+    <button type="submit" class="btn btn-primary" style="width:100%;">Filtrar</button>
+  </div>
+</form>
+
+<div class="metrics" style="margin-bottom:24px;">
+  <div class="metric-card">
+    <div class="label">Total entradas</div>
+    <div class="value" style="color:var(--green);">{{ total_entrada }}</div>
+  </div>
+  <div class="metric-card">
+    <div class="label">Total saídas</div>
+    <div class="value" style="color:var(--red);">{{ total_saida }}</div>
+  </div>
+  <div class="metric-card">
+    <div class="label">Saldo</div>
+    <div class="value" style="color:{{ 'var(--green)' if total_entrada >= total_saida else 'var(--red)' }};">
+      {{ total_entrada - total_saida }}
+    </div>
+  </div>
+</div>
+
+{% if current_user.cargo == 'admin' %}
+<div class="section-title">Resumo do dia por colaborador</div>
+<div class="table-wrap" style="margin-bottom:24px;">
+  {% if resumo_usuarios %}
+  <table>
+    <thead>
+      <tr>
+        <th>Colaborador</th>
+        <th>Entradas</th>
+        <th>Saídas</th>
+        <th>Movimentos</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in resumo_usuarios %}
+      <tr>
+        <td style="font-weight:500;">{{ u.nome }}</td>
+        <td style="color:var(--green);font-family:var(--mono);">{{ u.total_entrada }}</td>
+        <td style="color:var(--red);font-family:var(--mono);">{{ u.total_saida }}</td>
+        <td style="font-family:var(--mono);">{{ u.movimentos }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">Nenhum movimento registrado nesta data.</div>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="section-title">Histórico de movimentações</div>
+<div class="table-wrap">
+  {% if movs %}
+  <table>
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Produto</th>
+        <th>Código</th>
+        <th>Tipo</th>
+        <th>Qtd</th>
+        <th>Operador</th>
+        <th>Observação</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in movs %}
+      <tr>
+        <td style="font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap;">{{ m.data[:16] if m.data else '' }}</td>
+        <td style="font-weight:500;">{{ m.prod_nome }}</td>
+        <td style="font-family:var(--mono);font-size:11px;color:var(--muted);">{{ m.codigo }}</td>
+        <td><span class="tag {{ 'tag-green' if m.tipo == 'entrada' else 'tag-red' }}">{{ m.tipo }}</span></td>
+        <td style="font-family:var(--mono);font-weight:500;">{{ m.quantidade }}</td>
+        <td style="color:var(--muted);font-size:12px;">{{ m.user_nome }}</td>
+        <td style="color:var(--muted);font-size:12px;">{{ m.observacao or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">Nenhuma movimentação registrada.</div>
+  {% endif %}
+</div>
+{% endblock %}

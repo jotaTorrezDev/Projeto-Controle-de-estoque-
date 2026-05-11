@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — EstoqueQR</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f5f4f0; --surface:#fff; --border:#e2e0d8; --text:#1a1a18;
+  --muted:#6b6b65; --green:#1a7a4a; --green-l:#e6f5ed;
+  --red:#c0392b; --red-l:#fdf0ee; --amber:#92600a; --amber-l:#fef9ec;
+  --mono:'IBM Plex Mono',monospace; --sans:'DM Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);min-height:100vh;display:flex;align-items:center;justify-content:center;}
+.wrap{width:100%;max-width:400px;padding:24px;}
+.logo-area{text-align:center;margin-bottom:32px;}
+.logo-grid{width:44px;height:44px;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:7px;background:var(--text);border-radius:10px;margin:0 auto 12px;}
+.logo-grid span{background:white;border-radius:2px;}
+.logo-grid span:last-child{opacity:.4;}
+h1{font-size:20px;font-weight:500;margin-bottom:4px;}
+.sub{font-size:13px;color:var(--muted);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px;}
+.tabs{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:24px;}
+.tab{flex:1;padding:8px;text-align:center;font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:all .12s;font-family:var(--sans);}
+.tab.active{background:var(--text);color:white;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-bottom:5px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.4px;}
+.field input,.field select{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:7px;font-size:14px;font-family:var(--sans);background:var(--bg);color:var(--text);transition:border .12s;}
+.field input:focus,.field select:focus{outline:none;border-color:var(--text);background:var(--surface);}
+.btn{width:100%;padding:10px;background:var(--text);color:white;border:none;border-radius:7px;font-size:14px;font-weight:500;font-family:var(--sans);cursor:pointer;transition:opacity .12s;margin-top:4px;}
+.btn:hover{opacity:.85;}
+.alert{padding:9px 12px;border-radius:7px;font-size:12px;margin-bottom:14px;border:1px solid;}
+.alert-success{background:var(--green-l);color:var(--green);border-color:#b8e8cf;}
+.alert-danger{background:var(--red-l);color:var(--red);border-color:#f5c5bf;}
+.alert-warning{background:var(--amber-l);color:var(--amber);border-color:#f5dfa0;}
+.divider{display:flex;align-items:center;gap:10px;margin:16px 0;}
+.divider-line{flex:1;height:1px;background:var(--border);}
+.divider span{font-size:11px;color:var(--muted);font-family:var(--mono);}
+.demo-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.demo-btn{padding:6px 8px;font-size:11px;font-family:var(--mono);background:var(--bg);border:1px solid var(--border);border-radius:6px;cursor:pointer;color:var(--text);text-align:center;transition:all .12s;}
+.demo-btn:hover{background:var(--text);color:white;border-color:var(--text);}
+.section{display:none;}
+.section.active{display:block;}
+.note{font-size:11px;color:var(--muted);text-align:center;margin-top:16px;font-family:var(--mono);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo-area">
+    <div class="logo-grid"><span></span><span></span><span></span><span></span></div>
+    <h1>EstoqueQR</h1>
+    <p class="sub">Sistema de controle de estoque</p>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" id="tab-login" onclick="switchTab('login')">Login</button>
+      <button class="tab" id="tab-cadastro" onclick="switchTab('cadastro')">Cadastro</button>
+    </div>
+
+    {% for cat, msg in get_flashed_messages(with_categories=true) %}
+    <div class="alert alert-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+
+    <!-- LOGIN -->
+    <div class="section active" id="sec-login">
+      <form method="POST" action="{{ url_for('login') }}" autocomplete="off">
+        <div class="field">
+          <label>E-mail</label>
+          <input type="email" name="email" placeholder="seu@email.com" required autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Senha</label>
+          <input type="password" name="senha" placeholder="••••••••" required autocomplete="off">
+        </div>
+        <button type="submit" class="btn">Entrar</button>
+      </form>
+
+      <div class="divider"><div class="divider-line"></div><span>demo rápida</span><div class="divider-line"></div></div>
+      <div class="demo-btns">
+        <button class="demo-btn" onclick="fillDemo('admin@estoque.com','admin123')">Administrador</button>
+        <button class="demo-btn" onclick="fillDemo('gerente@estoque.com','gerente123')">Gerente</button>
+        <button class="demo-btn" onclick="fillDemo('operador@estoque.com','operador123')">Operador</button>
+        <button class="demo-btn" onclick="fillDemo('visitante@estoque.com','visitante123')">Visitante</button>
+      </div>
+    </div>
+
+    <!-- CADASTRO -->
+    <div class="section" id="sec-cadastro">
+      <form method="POST" action="{{ url_for('cadastro') }}" autocomplete="off">
+        <div class="field">
+          <label>Nome completo</label>
+          <input type="text" name="nome" placeholder="Seu nome" required autocomplete="off">
+        </div>
+        <div class="field">
+          <label>E-mail</label>
+          <input type="email" name="email" placeholder="seu@email.com" required autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Senha</label>
+          <input type="password" name="senha" placeholder="mín. 8 caracteres" required>
+        </div>
+        <div class="field">
+          <label>Confirmar senha</label>
+          <input type="password" name="confirmar_senha" placeholder="repita a senha" required>
+        </div>
+        <button type="submit" class="btn">Criar conta</button>
+      </form>
+      <p class="note">Após o cadastro, aguarde a aprovação do administrador.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(t) {
+  document.getElementById('sec-login').classList.toggle('active', t==='login');
+  document.getElementById('sec-cadastro').classList.toggle('active', t==='cadastro');
+  document.getElementById('tab-login').classList.toggle('active', t==='login');
+  document.getElementById('tab-cadastro').classList.toggle('active', t==='cadastro');
+}
+function fillDemo(email, senha) {
+  document.querySelector('#sec-login input[type=email]').value = email;
+  document.querySelector('#sec-login input[type=password]').value = senha;
+}
+</script>
+</body>
+</html>

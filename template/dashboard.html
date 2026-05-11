@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — EstoqueQR{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block topbar_actions %}
+<span style="font-size:12px;color:var(--muted);font-family:var(--mono);">
+  {{ now().strftime('%d/%m/%Y') if now is defined else '' }}
+</span>
+{% endblock %}
+
+{% block content %}
+<div class="metrics" style="background: var(--bg); padding: 20px; border-radius: 12px; margin-bottom: 24px;">
+  <div class="metric-card" style="background: var(--surface); border: 1px solid var(--border);">
+    <div class="label">Produtos</div>
+    <div class="value">{{ total_produtos }}</div>
+  </div>
+  <div class="metric-card" style="background: var(--surface); border: 1px solid var(--border);">
+    <div class="label">Usuários ativos</div>
+    <div class="value">{{ total_usuarios }}</div>
+  </div>
+  <div class="metric-card" style="background: var(--surface); border: 1px solid var(--border);">
+    <div class="label">Códigos de barras</div>
+    <div class="value">{{ total_qrs }}</div>
+  </div>
+  {% if pendentes > 0 %}
+  <div class="metric-card" style="border-color:#f5c5bf;background:var(--red-l);">
+    <div class="label" style="color:var(--red);">Aguardando aprovação</div>
+    <div class="value" style="color:var(--red);">{{ pendentes }}</div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="section-title">
+  {{ 'Movimentações recentes' if current_user.cargo == 'admin' else 'Suas movimentações recentes' }}
+</div>
+<div class="table-wrap">
+  {% if movs_recentes %}
+  <table>
+    <thead>
+      <tr>
+        <th>Produto</th>
+        <th>Tipo</th>
+        <th>Qtd</th>
+        <th>Usuário</th>
+        <th>Data</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in movs_recentes %}
+      <tr>
+        <td>{{ m.prod_nome }}</td>
+        <td>
+          <span class="tag {{ 'tag-green' if m.tipo == 'entrada' else 'tag-red' }}">
+            {{ m.tipo }}
+          </span>
+        </td>
+        <td style="font-family:var(--mono);">{{ m.quantidade }}</td>
+        <td style="color:var(--muted);">{{ m.user_nome }}</td>
+        <td style="font-family:var(--mono);color:var(--muted);font-size:12px;">
+          {{ m.data[:16] if m.data else '' }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">Nenhuma movimentação ainda.</div>
+  {% endif %}
+</div>
+
+<div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;">
+  <a href="{{ url_for('estoque') }}" class="btn btn-primary">Ver estoque</a>
+  {% if current_user.tem_permissao('estoque') %}
+  <a href="{{ url_for('produto_novo') }}" class="btn btn-success">Adicionar produto</a>
+  {% endif %}
+  {% if current_user.tem_permissao('qrcode') %}
+  <a href="{{ url_for('qrcode_page') }}" class="btn btn-secondary">Gerar código de barras</a>
+  {% endif %}
+  {% if current_user.tem_permissao('usuarios') and pendentes > 0 %}
+  <a href="{{ url_for('usuarios') }}" class="btn btn-secondary" style="color:var(--red);border-color:#f5c5bf;">
+    Aprovar usuários ({{ pendentes }})
+  </a>
+  {% endif %}
+</div>
+{% endblock %}

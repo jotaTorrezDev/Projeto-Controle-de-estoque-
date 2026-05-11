@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Importar Produtos — EstoqueQR{% endblock %}
+{% block page_title %}Importar Produtos da Planilha{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('estoque') }}" class="btn btn-secondary btn-sm">← Voltar</a>
+{% endblock %}
+{% block content %}
+<div class="form-card">
+  <div style="margin-bottom:20px;">
+    <h3 style="margin:0 0 8px 0;color:var(--text);">Importar Produtos</h3>
+    <p style="margin:0;font-size:14px;color:var(--muted);">
+      Faça upload de uma planilha Excel (.xlsx/.xls) ou CSV. O sistema tentará mapear as colunas automaticamente, usando as duas primeiras colunas como código e nome se necessário.
+    </p>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data">
+    <div class="field">
+      <label>Arquivo da Planilha *</label>
+      <input type="file" name="planilha" accept=".xlsx,.xls,.csv" required style="margin-bottom:8px;">
+      <small style="color:var(--muted);">
+        Colunas esperadas: <strong>código</strong>, <strong>nome</strong>, quantidade, categoria, localização, preço.<br>
+        Se a categoria não for especificada, o sistema tentará inferi-la automaticamente do código/nome.
+      </small>
+    </div>
+
+    <div style="margin-top:20px;padding:16px;background:var(--bg);border-radius:8px;border:1px solid var(--border);">
+      <h4 style="margin:0 0 12px 0;color:var(--text);">Formato da Planilha</h4>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead>
+          <tr style="background:var(--surface);">
+            <th style="padding:8px;border:1px solid var(--border);text-align:left;">Coluna</th>
+            <th style="padding:8px;border:1px solid var(--border);text-align:left;">Nome Alternativo</th>
+            <th style="padding:8px;border:1px solid var(--border);text-align:left;">Obrigatório</th>
+            <th style="padding:8px;border:1px solid var(--border);text-align:left;">Descrição</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:8px;border:1px solid var(--border);">código</td>
+            <td style="padding:8px;border:1px solid var(--border);">code, sku</td>
+            <td style="padding:8px;border:1px solid var(--border);color:#d32f2f;">Sim</td>
+            <td style="padding:8px;border:1px solid var(--border);">Código único do produto</td>
+          </tr>
+          <tr style="background:var(--bg);">
+            <td style="padding:8px;border:1px solid var(--border);">nome</td>
+            <td style="padding:8px;border:1px solid var(--border);">name, produto</td>
+            <td style="padding:8px;border:1px solid var(--border);color:#d32f2f;">Sim</td>
+            <td style="padding:8px;border:1px solid var(--border);">Nome do produto</td>
+          </tr>
+          <tr>
+            <td style="padding:8px;border:1px solid var(--border);">quantidade</td>
+            <td style="padding:8px;border:1px solid var(--border);">quantity, qtd</td>
+            <td style="padding:8px;border:1px solid var(--border);">Não</td>
+            <td style="padding:8px;border:1px solid var(--border);">Quantidade a adicionar (padrão: 0)</td>
+          </tr>
+          <tr style="background:var(--bg);">
+            <td style="padding:8px;border:1px solid var(--border);">categoria</td>
+            <td style="padding:8px;border:1px solid var(--border);">category</td>
+            <td style="padding:8px;border:1px solid var(--border);">Não</td>
+            <td style="padding:8px;border:1px solid var(--border);">Categoria (inferida se vazio)</td>
+          </tr>
+          <tr>
+            <td style="padding:8px;border:1px solid var(--border);">localização</td>
+            <td style="padding:8px;border:1px solid var(--border);">location</td>
+            <td style="padding:8px;border:1px solid var(--border);">Não</td>
+            <td style="padding:8px;border:1px solid var(--border);">Localização no estoque</td>
+          </tr>
+          <tr style="background:var(--bg);">
+            <td style="padding:8px;border:1px solid var(--border);">preço</td>
+            <td style="padding:8px;border:1px solid var(--border);">price</td>
+            <td style="padding:8px;border:1px solid var(--border);">Não</td>
+            <td style="padding:8px;border:1px solid var(--border);">Preço unitário (padrão: 0)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:20px;">
+      <button type="submit" class="btn btn-primary">Importar Produtos</button>
+      <a href="{{ url_for('estoque') }}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

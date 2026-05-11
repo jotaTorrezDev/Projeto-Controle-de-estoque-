@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Usuários — EstoqueQR{% endblock %}
+{% block page_title %}Usuários{% endblock %}
+
+{% block content %}
+{% set pendentes_lista = usuarios|selectattr('aprovado','equalto',0)|list %}
+{% set ativos_lista = usuarios|selectattr('aprovado','equalto',1)|list %}
+
+{% if pendentes_lista %}
+<div class="section-title" style="color:var(--red);">Aguardando aprovação ({{ pendentes_lista|length }})</div>
+<div class="table-wrap" style="margin-bottom:24px;border-color:#f5c5bf;">
+  <table>
+    <thead>
+      <tr><th>Nome</th><th>E-mail</th><th>Cadastro</th><th>Aprovar como</th></tr>
+    </thead>
+    <tbody>
+      {% for u in pendentes_lista %}
+      <tr>
+        <td style="font-weight:500;">{{ u.nome }}</td>
+        <td style="color:var(--muted);font-family:var(--mono);font-size:12px;">{{ u.email }}</td>
+        <td style="font-family:var(--mono);font-size:12px;color:var(--muted);">{{ u.criado_em[:10] if u.criado_em else '' }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('aprovar_usuario', uid=u.id) }}" style="display:flex;gap:6px;align-items:center;">
+            <select name="cargo" style="font-size:12px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);">
+              {% for k,v in cargos.items() if k != 'admin' %}
+              <option value="{{ k }}">{{ v.label }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-success btn-sm">Aprovar</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="section-title">Usuários ativos ({{ ativos_lista|length }})</div>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Nome</th><th>E-mail</th><th>Cargo</th><th>Status</th><th>Ações</th></tr>
+    </thead>
+    <tbody>
+      {% for u in ativos_lista %}
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--accent-l);display:flex;align-items:center;justify-content:center;font-size:10px;font-family:var(--mono);font-weight:500;">{{ u.nome[:2].upper() }}</div>
+            <span style="font-weight:500;">{{ u.nome }}</span>
+            {% if u.id == current_user.id %}<span class="tag tag-blue" style="font-size:10px;">você</span>{% endif %}
+          </div>
+        </td>
+        <td style="font-family:var(--mono);font-size:12px;color:var(--muted);">{{ u.email }}</td>
+        <td>
+          {% if u.id != current_user.id %}
+          <form method="POST" action="{{ url_for('alterar_cargo', uid=u.id) }}" style="display:inline-flex;gap:4px;">
+            <select name="cargo" style="font-size:11px;padding:3px 6px;border:1px solid var(--border);border-radius:5px;background:var(--bg);font-family:var(--mono);" onchange="this.form.submit()">
+              {% for k,v in cargos.items() %}
+              <option value="{{ k }}" {{ 'selected' if u.cargo == k }}>{{ v.label }}</option>
+              {% endfor %}
+            </select>
+          </form>
+          {% else %}
+          <span class="cargo-pill cargo-{{ u.cargo }}">{{ cargos[u.cargo].label }}</span>
+          {% endif %}
+        </td>
+        <td>
+          <span class="tag {{ 'tag-green' if u.ativo else 'tag-red' }}">
+            {{ 'ativo' if u.ativo else 'inativo' }}
+          </span>
+        </td>
+        <td>
+          {% if u.id != current_user.id %}
+          <div style="display:flex;gap:6px;">
+            <form method="POST" action="{{ url_for('toggle_usuario', uid=u.id) }}">
+              <button type="submit" class="btn btn-sm {{ 'btn-danger' if u.ativo else 'btn-success' }}">
+                {{ 'Desativar' if u.ativo else 'Ativar' }}
+              </button>
+            </form>
+            {% if current_user.cargo == 'admin' %}
+            <form method="POST" action="{{ url_for('remover_usuario', uid=u.id) }}" onsubmit="return confirm('Remover usuário permanentemente?')">
+              <button type="submit" class="btn btn-sm btn-danger">Remover</button>
+            </form>
+            {% endif %}
+          </div>
+          {% else %}
+          <span style="font-size:12px;color:var(--muted);">—</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

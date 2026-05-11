@@ -1,0 +1,39 @@
+# Ambiente virtual
+venv/
+env/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Banco SQLite
+db.sqlite3
+
+# Arquivos de ambiente/senhas
+.env
+
+# VS Code
+.vscode/
+
+# PyCharm
+.idea/
+
+# Arquivos estáticos gerados
+staticfiles/
+
+# Logs
+*.log
+
+# Cache
+.cache/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Migrações (opcional)
+# */migrations/*.py
+# !*/migrations/__init__.py
